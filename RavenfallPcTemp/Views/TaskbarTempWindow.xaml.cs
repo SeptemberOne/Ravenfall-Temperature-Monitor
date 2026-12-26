@@ -29,6 +29,7 @@ public partial class TaskbarTempWindow : Window
 
     public event Action? OpenRequested;
     public event Action? HideRequested;
+    public event Action? ExitRequested;
     public event Action<double>? OffsetXChanged;
     public event Action<bool>? LockChanged;
 
@@ -262,6 +263,7 @@ public partial class TaskbarTempWindow : Window
 
     private void OnOpenClick(object sender, RoutedEventArgs e) => OpenRequested?.Invoke();
     private void OnHideClick(object sender, RoutedEventArgs e) => HideRequested?.Invoke();
+    private void OnExitClick(object sender, RoutedEventArgs e) => ExitRequested?.Invoke();
 
     [StructLayout(LayoutKind.Sequential)]
     private struct RECT : IEquatable<RECT>

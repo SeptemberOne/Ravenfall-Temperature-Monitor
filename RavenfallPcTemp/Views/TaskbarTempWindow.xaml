@@ -29,6 +29,9 @@
             <Separator />
             <MenuItem Header="Hide taskbar temps"
                       Click="OnHideClick" />
+            <Separator />
+            <MenuItem Header="Exit"
+                      Click="OnExitClick" />
         </ContextMenu>
     </Window.ContextMenu>
 

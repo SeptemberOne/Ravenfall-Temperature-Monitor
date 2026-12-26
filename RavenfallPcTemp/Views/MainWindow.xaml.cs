@@ -39,6 +39,7 @@ public partial class MainWindow : Window
 
         _trayService.OpenRequested += () => Dispatcher.Invoke(RestoreFromTray);
         _trayService.HideRequested += () => Dispatcher.Invoke(() => ApplyTaskbarTempsState(false, save: true));
+        _trayService.ExitRequested += () => Dispatcher.Invoke(ExitApplication);
         _trayService.OffsetXChanged += offsetX =>
         {
             _settings.TaskbarTempOffsetX = offsetX;
@@ -287,13 +288,13 @@ public partial class MainWindow : Window
     private void UpdateTrayHint()
     {
         TrayHintText.Text = _settings.ShowTaskbarTemps
-            ? "Right-click taskbar temps to lock, open, or hide"
-            : "Minimalist hardware & temperature monitor";
+            ? "Close hides to tray · Right-click taskbar temps to lock, open, hide, or exit"
+            : "Close hides to tray · Use the tray icon right-click menu to exit";
     }
 
     private void OnWindowStateChanged(object? sender, EventArgs e)
     {
-        if (WindowState == WindowState.Minimized && _settings.ShowTaskbarTemps)
+        if (WindowState == WindowState.Minimized)
         {
             Hide();
             ShowInTaskbar = false;
@@ -302,7 +303,7 @@ public partial class MainWindow : Window
 
     private void OnWindowClosing(object? sender, CancelEventArgs e)
     {
-        if (!_isExplicitExit && _settings.ShowTaskbarTemps)
+        if (!_isExplicitExit)
         {
             e.Cancel = true;
             Hide();
