@@ -27,4 +27,4 @@ dotnet publish "RavenfallPcTemp\RavenfallPcTemp.csproj" -c Release -r win-x64 --
 ```
 
 ## Credits
-Developed by [Ravenfall Technologies](https://ravenfall.co.uk).
+Developed by [Ravenfall Technologies](https://ravenfall.uk).

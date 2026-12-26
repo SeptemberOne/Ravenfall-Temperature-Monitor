@@ -67,7 +67,7 @@
                                Foreground="{StaticResource TextMutedBrush}"
                                Margin="12,1,0,0"
                                VerticalAlignment="Center">
-                        <Run Text="Developed by " /><Hyperlink NavigateUri="https://ravenfall.co.uk"
+                        <Run Text="Developed by " /><Hyperlink NavigateUri="https://ravenfall.uk"
                                                                RequestNavigate="OnAboutLinkNavigate"
                                                                Foreground="#66C0F4"
                                                                TextDecorations="None"

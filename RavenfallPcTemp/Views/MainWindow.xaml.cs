@@ -330,7 +330,7 @@ public partial class MainWindow : Window
     {
         try
         {
-            Process.Start(new ProcessStartInfo("https://ravenfall.co.uk")
+            Process.Start(new ProcessStartInfo("https://ravenfall.uk")
             {
                 UseShellExecute = true
             });

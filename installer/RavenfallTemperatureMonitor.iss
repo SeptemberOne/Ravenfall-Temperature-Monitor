@@ -1,7 +1,7 @@
 #define MyAppName "Ravenfall Temperature Monitor"
 #define MyAppVersion "1.0"
 #define MyAppPublisher "Ravenfall Technologies"
-#define MyAppURL "https://ravenfall.co.uk"
+#define MyAppURL "https://ravenfall.uk"
 #define MyAppExeName "RavenfallTemperatureMonitor.exe"
 
 [Setup]
