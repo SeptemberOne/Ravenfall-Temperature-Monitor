@@ -1,6 +1,8 @@
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -19,6 +21,8 @@ public partial class MainWindow : Window
     private readonly HardwareMonitorService _monitorService = new();
     private readonly TrayIconService _trayService;
     private readonly AppSettings _settings;
+    private readonly ObservableCollection<SummaryTempRow> _gpuRows = new();
+    private readonly ObservableCollection<SummaryTempRow> _storageRows = new();
 
     private MiniPillWindow? _miniPill;
     private HardwareSnapshot? _latestSnapshot;
@@ -38,6 +42,9 @@ public partial class MainWindow : Window
 
         _settings = _settingsService.Load();
         _trayService = new TrayIconService(_settings.TaskbarTempOffsetX, _settings.TaskbarTempLocked);
+
+        GpuList.ItemsSource = _gpuRows;
+        StorageList.ItemsSource = _storageRows;
 
         if (_settings.WindowWidth is >= 620) Width = _settings.WindowWidth.Value;
         if (_settings.WindowHeight is >= 400 and <= 700) Height = _settings.WindowHeight.Value;
@@ -92,9 +99,10 @@ public partial class MainWindow : Window
         // Populate static OS line once ready.
         if (!_staticPopulated || OsLineText.Text == "Detecting...")
         {
-            OsLineText.Text = string.IsNullOrWhiteSpace(inv.OsBuildDetail)
+            string osLine = string.IsNullOrWhiteSpace(inv.OsBuildDetail)
                 ? inv.OsSummary
                 : $"{inv.OsSummary} ({inv.OsBuildDetail})";
+            SetTextIfChanged(OsLineText, osLine);
 
             _staticPopulated = true;
         }
@@ -122,7 +130,7 @@ public partial class MainWindow : Window
             cpuParts.Add($"{snapshot.CpuClockMHz.Value / 1000.0:0.00} GHz");
         else if (inv.CpuBaseClockMHz.HasValue)
             cpuParts.Add($"{inv.CpuBaseClockMHz.Value / 1000.0:0.00} GHz base");
-        CpuLineText.Text = string.Join(" · ", cpuParts);
+        SetTextIfChanged(CpuLineText, string.Join(" · ", cpuParts));
         ApplyInlineTemp(CpuTempPanel, CpuTempDot, CpuTempText, snapshot.CpuTempC, snapshot.CpuFormattedTemp, snapshot.CpuSeverity);
 
         // RAM
@@ -140,7 +148,7 @@ public partial class MainWindow : Window
         }
         if (snapshot.RamLoadPercent.HasValue)
             ramParts.Add($"Usage {Math.Round(snapshot.RamLoadPercent.Value):0}%");
-        RamLineText.Text = string.Join(" · ", ramParts);
+        SetTextIfChanged(RamLineText, string.Join(" · ", ramParts));
         ApplyInlineTemp(RamTempPanel, RamTempDot, RamTempText, snapshot.RamTempC, snapshot.RamFormattedTemp, snapshot.RamSeverity);
 
         // Motherboard
@@ -150,11 +158,11 @@ public partial class MainWindow : Window
         string biosSuffix = !string.IsNullOrWhiteSpace(inv.BiosVersion) && inv.BiosVersion != "Unknown"
             ? $" (BIOS {inv.BiosVersion})"
             : string.Empty;
-        MoboLineText.Text = $"{moboName}{biosSuffix}";
+        SetTextIfChanged(MoboLineText, $"{moboName}{biosSuffix}");
         ApplyInlineTemp(MoboTempPanel, MoboTempDot, MoboTempText, snapshot.MotherboardTempC, snapshot.MotherboardFormattedTemp, snapshot.MotherboardSeverity);
 
-        // Graphics
-        var gpuRows = snapshot.Gpus.Select(g =>
+        // Graphics (update in place so text selection is preserved across refreshes)
+        var gpuData = snapshot.Gpus.Select(g =>
         {
             var parts = new List<string> { g.Name };
             if (g.VramGb.HasValue && g.VramGb.Value > 0)
@@ -163,17 +171,17 @@ public partial class MainWindow : Window
                 parts.Add($"Load {g.FormattedLoad}");
 
             bool hasTemp = g.Severity != TempSeverity.Unknown;
-            return new SummaryTempRow(
-                string.Join(" · ", parts),
-                g.FormattedTemp,
-                GetTempForeground(g.Severity),
-                hasTemp ? Visibility.Visible : Visibility.Collapsed);
+            return (
+                Line: string.Join(" · ", parts),
+                TempText: g.FormattedTemp,
+                TempFg: GetTempForeground(g.Severity),
+                TempVisibility: hasTemp ? Visibility.Visible : Visibility.Collapsed);
         }).ToList();
-        GpuList.ItemsSource = gpuRows;
-        GpuEmptyText.Visibility = gpuRows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        SyncRows(_gpuRows, gpuData);
+        GpuEmptyText.Visibility = _gpuRows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
-        // Storage
-        var storageRows = snapshot.StorageDrives.Select(d =>
+        // Storage (update in place so text selection is preserved across refreshes)
+        var storageData = snapshot.StorageDrives.Select(d =>
         {
             var parts = new List<string> { d.Model };
             var specParts = new List<string>();
@@ -182,14 +190,14 @@ public partial class MainWindow : Window
             if (specParts.Count > 0) parts.Add(string.Join(" ", specParts));
 
             bool hasTemp = d.Severity != TempSeverity.Unknown;
-            return new SummaryTempRow(
-                string.Join(" · ", parts),
-                d.FormattedTemp,
-                GetTempForeground(d.Severity),
-                hasTemp ? Visibility.Visible : Visibility.Collapsed);
+            return (
+                Line: string.Join(" · ", parts),
+                TempText: d.FormattedTemp,
+                TempFg: GetTempForeground(d.Severity),
+                TempVisibility: hasTemp ? Visibility.Visible : Visibility.Collapsed);
         }).ToList();
-        StorageList.ItemsSource = storageRows;
-        StorageEmptyText.Visibility = storageRows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        SyncRows(_storageRows, storageData);
+        StorageEmptyText.Visibility = _storageRows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void ApplyInlineTemp(
@@ -388,5 +396,107 @@ public partial class MainWindow : Window
         }
     }
 
-    private sealed record SummaryTempRow(string Line, string TempText, SolidColorBrush TempFg, Visibility TempVisibility);
+    private static void SetTextIfChanged(System.Windows.Controls.TextBox textBox, string value)
+    {
+        if (!string.Equals(textBox.Text, value, StringComparison.Ordinal))
+            textBox.Text = value;
+    }
+
+    private static void SyncRows(
+        ObservableCollection<SummaryTempRow> target,
+        List<(string Line, string TempText, SolidColorBrush TempFg, Visibility TempVisibility)> source)
+    {
+        while (target.Count > source.Count)
+            target.RemoveAt(target.Count - 1);
+
+        for (int i = 0; i < source.Count; i++)
+        {
+            var item = source[i];
+            if (i < target.Count)
+            {
+                var row = target[i];
+                row.Line = item.Line;
+                row.TempText = item.TempText;
+                row.TempFg = item.TempFg;
+                row.TempVisibility = item.TempVisibility;
+            }
+            else
+            {
+                target.Add(new SummaryTempRow(item.Line, item.TempText, item.TempFg, item.TempVisibility));
+            }
+        }
+    }
+
+    private sealed class SummaryTempRow : INotifyPropertyChanged
+    {
+        private string _line;
+        private string _tempText;
+        private SolidColorBrush _tempFg;
+        private Visibility _tempVisibility;
+
+        public SummaryTempRow(string line, string tempText, SolidColorBrush tempFg, Visibility tempVisibility)
+        {
+            _line = line;
+            _tempText = tempText;
+            _tempFg = tempFg;
+            _tempVisibility = tempVisibility;
+        }
+
+        public string Line
+        {
+            get => _line;
+            set
+            {
+                if (!string.Equals(_line, value, StringComparison.Ordinal))
+                {
+                    _line = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        public string TempText
+        {
+            get => _tempText;
+            set
+            {
+                if (!string.Equals(_tempText, value, StringComparison.Ordinal))
+                {
+                    _tempText = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        public SolidColorBrush TempFg
+        {
+            get => _tempFg;
+            set
+            {
+                if (!ReferenceEquals(_tempFg, value))
+                {
+                    _tempFg = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        public Visibility TempVisibility
+        {
+            get => _tempVisibility;
+            set
+            {
+                if (_tempVisibility != value)
+                {
+                    _tempVisibility = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        private void OnPropertyChanged([CallerMemberName] string? name = null) =>
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+    }
 }

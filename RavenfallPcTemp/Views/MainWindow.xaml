@@ -130,10 +130,10 @@
 
                 <!-- Operating System -->
                 <TextBlock Text="Operating System" Style="{StaticResource SummarySectionHeader}" Margin="0,0,0,2" />
-                <TextBlock x:Name="OsLineText"
-                           Text="Detecting..."
-                           Style="{StaticResource SummaryRowText}"
-                           Margin="16,1,0,1" />
+                <TextBox x:Name="OsLineText"
+                         Text="Detecting..."
+                         Style="{StaticResource SelectableSpecText}"
+                         Margin="16,1,0,1" />
 
                 <!-- CPU -->
                 <TextBlock Text="CPU" Style="{StaticResource SummarySectionHeader}" />
@@ -142,10 +142,11 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock x:Name="CpuLineText"
-                               Grid.Column="0"
-                               Text="Detecting..."
-                               Style="{StaticResource SummaryRowText}" />
+                    <TextBox x:Name="CpuLineText"
+                             Grid.Column="0"
+                             Text="Detecting..."
+                             Style="{StaticResource SelectableSpecText}"
+                             Margin="16,0,12,0" />
                     <StackPanel x:Name="CpuTempPanel"
                                 Grid.Column="1"
                                 Orientation="Horizontal"
@@ -173,10 +174,11 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock x:Name="RamLineText"
-                               Grid.Column="0"
-                               Text="Detecting..."
-                               Style="{StaticResource SummaryRowText}" />
+                    <TextBox x:Name="RamLineText"
+                             Grid.Column="0"
+                             Text="Detecting..."
+                             Style="{StaticResource SelectableSpecText}"
+                             Margin="16,0,12,0" />
                     <StackPanel x:Name="RamTempPanel"
                                 Grid.Column="1"
                                 Orientation="Horizontal"
@@ -204,10 +206,11 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock x:Name="MoboLineText"
-                               Grid.Column="0"
-                               Text="Detecting..."
-                               Style="{StaticResource SummaryRowText}" />
+                    <TextBox x:Name="MoboLineText"
+                             Grid.Column="0"
+                             Text="Detecting..."
+                             Style="{StaticResource SelectableSpecText}"
+                             Margin="16,0,12,0" />
                     <StackPanel x:Name="MoboTempPanel"
                                 Grid.Column="1"
                                 Orientation="Horizontal"
@@ -238,9 +241,10 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0"
-                                           Text="{Binding Line}"
-                                           Style="{StaticResource SummaryRowText}" />
+                                <TextBox Grid.Column="0"
+                                         Text="{Binding Line, Mode=OneWay}"
+                                         Style="{StaticResource SelectableSpecText}"
+                                         Margin="16,0,12,0" />
                                 <StackPanel Grid.Column="1"
                                             Orientation="Horizontal"
                                             VerticalAlignment="Center"
@@ -279,9 +283,10 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0"
-                                           Text="{Binding Line}"
-                                           Style="{StaticResource SummaryRowText}" />
+                                <TextBox Grid.Column="0"
+                                         Text="{Binding Line, Mode=OneWay}"
+                                         Style="{StaticResource SelectableSpecText}"
+                                         Margin="16,0,12,0" />
                                 <StackPanel Grid.Column="1"
                                             Orientation="Horizontal"
                                             VerticalAlignment="Center"

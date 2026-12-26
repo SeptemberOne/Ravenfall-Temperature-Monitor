@@ -1,9 +1,9 @@
-# Ravenfall Temperature Monitor (v1.1.0)
+# Ravenfall Temperature Monitor (v1.2.0)
 
 A compact, Speccy-inspired Windows hardware inventory and real-time temperature monitoring utility in a Steam-style dark theme.
 
 ## Features
-- **Compact No-Scroll Summary View**: Displays OS, CPU, RAM, Motherboard, Graphics, and Storage specs with live color-coded temperature readouts (`#A4D007` cool, `#E5A93B` warm, `#D94126` hot).
+- **Compact No-Scroll Summary View**: Displays OS, CPU, RAM, Motherboard, Graphics, and Storage specs (selectable & copyable with `Ctrl+C` or right-click → Copy) with live color-coded temperature readouts (`#A4D007` cool, `#E5A93B` warm, `#D94126` hot).
 - **Steam-Style Dark Theme**: Native dark title bar and dark-mode context menus.
 - **Docked Taskbar Overlay**: Transparent, borderless two-line CPU / GPU readout vertically centered inside the Windows taskbar with horizontal drag positioning, position lock, and right-click `Open Temp Monitor` / `Hide taskbar temps` / `Exit`.
 - **Close-to-Tray**: Closing the main window (`X`) hides it to the single app tray icon so monitoring and overlays keep running in the background. Use `Exit` from the tray or overlay right-click menu to quit completely.
