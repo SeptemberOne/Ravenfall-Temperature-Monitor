@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -27,6 +28,13 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+
+        var asmVersion = Assembly.GetExecutingAssembly().GetName().Version;
+        string versionTag = asmVersion != null
+            ? $"v{asmVersion.Major}.{asmVersion.Minor}.{Math.Max(0, asmVersion.Build)}"
+            : "v1.0.0";
+        Title = $"Ravenfall Temperature Monitor {versionTag}";
+        AppVersionText.Text = versionTag;
 
         _settings = _settingsService.Load();
         _trayService = new TrayIconService(_settings.TaskbarTempOffsetX, _settings.TaskbarTempLocked);
