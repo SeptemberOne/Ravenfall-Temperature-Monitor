@@ -1,0 +1,69 @@
+<Window x:Class="RavenfallPcTemp.Views.MiniPillWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ravenfall Mini-Pill"
+        Width="Auto" Height="Auto"
+        SizeToContent="WidthAndHeight"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        Cursor="SizeAll"
+        MouseLeftButtonDown="OnMouseLeftButtonDown"
+        MouseLeftButtonUp="OnMouseLeftButtonUp">
+
+    <Window.ContextMenu>
+        <ContextMenu>
+            <MenuItem Header="Open Ravenfall" Click="OnOpenClick" />
+            <MenuItem Header="Hide Mini-Pill" Click="OnHideClick" />
+            <Separator />
+            <MenuItem Header="Exit" Click="OnExitClick" />
+        </ContextMenu>
+    </Window.ContextMenu>
+
+    <Border Background="#EB171D25"
+            BorderBrush="#2A475E"
+            BorderThickness="1"
+            CornerRadius="14"
+            Padding="11,5"
+            Margin="4">
+        <Border.Effect>
+            <DropShadowEffect Color="Black" BlurRadius="10" ShadowDepth="2" Opacity="0.45" />
+        </Border.Effect>
+
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <TextBlock Text="CPU"
+                       FontSize="10.5"
+                       FontWeight="SemiBold"
+                       Foreground="{StaticResource TextSecondaryBrush}"
+                       VerticalAlignment="Center"
+                       Margin="0,0,5,0" />
+            <TextBlock x:Name="CpuTempText"
+                       Text="N/A"
+                       FontSize="12"
+                       FontWeight="Bold"
+                       Foreground="{StaticResource TempUnknownFgBrush}"
+                       VerticalAlignment="Center" />
+
+            <Border Width="1"
+                    Height="12"
+                    Background="#30363D"
+                    Margin="9,0" />
+
+            <TextBlock Text="GPU"
+                       FontSize="10.5"
+                       FontWeight="SemiBold"
+                       Foreground="{StaticResource TextSecondaryBrush}"
+                       VerticalAlignment="Center"
+                       Margin="0,0,5,0" />
+            <TextBlock x:Name="GpuTempText"
+                       Text="N/A"
+                       FontSize="12"
+                       FontWeight="Bold"
+                       Foreground="{StaticResource TempUnknownFgBrush}"
+                       VerticalAlignment="Center" />
+        </StackPanel>
+    </Border>
+</Window>
