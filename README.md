@@ -1,4 +1,4 @@
-# Ravenfall Temperature Monitor (v1.0.0)
+# Ravenfall Temperature Monitor (v1.1.0)
 
 A compact, Speccy-inspired Windows hardware inventory and real-time temperature monitoring utility in a Steam-style dark theme.
 
